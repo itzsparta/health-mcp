@@ -1,0 +1,20 @@
+export const MIN_BASELINE_N = 7;
+export const BASELINE_DAYS = 28;
+export const EWMA_ALPHA = 0.1;
+export const RECOMPO_STABLE_KG_PER_WEEK = 0.1;
+export const ACWR_HIGH = 1.5;
+export const ACWR_LOW = 0.8;
+export const RHR_DRIFT_BPM = 5;
+export const RHR_MIN_RECENT_N = 4;
+export const SPO2_LOW_PCT = 93;
+export const SPO2_LOW_NIGHTS = 3;
+export const HRV_LOW_DAYS = 5;
+export const WEIGHT_SWING_KG_PER_WEEK = 1;
+export const WEIGHT_MIN_N = 4;
+export const BEDTIME_STD_MAX_MIN = 60;
+export const BEDTIME_MIN_N = 7;
+export const SYNC_NOW_COOLDOWN_S = 15 * 60;
+export const CRON_RESYNC_DAYS_BACK = 3;
+/** Heure (Paris) de la seconde synchro du cron, après le réveil : celle de 5 h passe avant la fin de la nuit. */
+export const LATE_SYNC_HOUR = 10;
+export const MAX_SYNC_DAYS = 5;

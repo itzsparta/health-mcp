@@ -1,0 +1,19 @@
+{
+  "name": "health-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // 5 h et 10 h à Paris : 3 h et 8 h UTC en été, 4 h et 9 h UTC en hiver ; cronDays (src/sync.ts) ignore les deux autres.
+  // Une seule expression : un seul déclencheur compté dans la limite de crons du compte Cloudflare.
+  "triggers": { "crons": ["0 3,4,8,9 * * *"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "health-mcp", "database_id": "<id de `wrangler d1 create health-mcp`>", "migrations_dir": "migrations" }
+  ],
+  "kv_namespaces": [
+    { "binding": "OAUTH_KV", "id": "<id de `wrangler kv namespace create OAUTH_KV`>" },
+    { "binding": "TOKENS", "id": "<id de `wrangler kv namespace create TOKENS`>" }
+  ],
+  "durable_objects": { "bindings": [{ "name": "MCP_OBJECT", "class_name": "HealthMCP" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["HealthMCP"] }],
+  "observability": { "enabled": true }
+}

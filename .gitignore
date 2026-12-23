@@ -1,0 +1,6 @@
+node_modules/
+.wrangler/
+.dev.vars
+.venv/
+garmin_tokens.json
+worker-configuration.d.ts.bak
