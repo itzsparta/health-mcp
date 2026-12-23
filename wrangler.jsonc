@@ -13,7 +13,12 @@
     { "binding": "OAUTH_KV", "id": "<id de `wrangler kv namespace create OAUTH_KV`>" },
     { "binding": "TOKENS", "id": "<id de `wrangler kv namespace create TOKENS`>" }
   ],
-  "durable_objects": { "bindings": [{ "name": "MCP_OBJECT", "class_name": "HealthMCP" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["HealthMCP"] }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "MCP_OBJECT", "class_name": "HealthMCP" },
+      { "name": "PASSWORD_LIMIT", "class_name": "PasswordLimiter" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["HealthMCP"] }, { "tag": "v2", "new_sqlite_classes": ["PasswordLimiter"] }],
   "observability": { "enabled": true }
 }

@@ -1,9 +1,10 @@
 import OAuthProvider from "@cloudflare/workers-oauth-provider";
+import { PasswordLimiter } from "./auth/limiter";
 import { HealthMCP } from "./mcp";
 import { defaultHandler } from "./routes";
 import { buildSources, cronDays, runSync } from "./sync";
 
-export { HealthMCP };
+export { HealthMCP, PasswordLimiter };
 
 // workers-oauth-provider 1.x exige l'URL absolue de la ressource MCP (RFC 9728) et vérifie l'audience des tokens.
 // Elle est déduite de l'origine de la requête : un provider par origine (workers.dev, localhost…), sans configuration.

@@ -1,12 +1,33 @@
 import { SELF } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import { checkPassword } from "../src/auth/password";
+import { limitKey } from "../src/routes";
 
 describe("auth", () => {
   it("checkPassword", async () => {
     expect(await checkPassword("test-pass", "test-pass")).toBe(true);
     expect(await checkPassword("test-pas", "test-pass")).toBe(false);
     expect(await checkPassword("", "test-pass")).toBe(false);
+  });
+});
+
+describe("limite d'essais de mot de passe", () => {
+  const attempt = (path: string, ip: string, password = "faux") =>
+    SELF.fetch(`https://x${path}`, { method: "POST", headers: { "CF-Connecting-IP": ip, Authorization: `Bearer ${password}` }, body: new URLSearchParams({ password }) });
+
+  it("au-delà de 10 essais par minute → 429 sur toutes les routes, même avec le bon mot de passe ; autre IP non touchée", async () => {
+    const statuses: number[] = [];
+    for (let i = 0; i < 11; i++) statuses.push((await attempt("/withings/start", "203.0.113.7")).status);
+    expect(statuses).toEqual([...Array(10).fill(401), 429]);
+    for (const path of ["/authorize", "/admin/sync", "/admin/ingest/basicfit"]) expect((await attempt(path, "203.0.113.7", "test-pass")).status).toBe(429);
+    expect((await attempt("/admin/sync", "203.0.113.8")).status).toBe(401);
+    expect((await SELF.fetch("https://x/withings/start", { headers: { "CF-Connecting-IP": "203.0.113.7" } })).status).toBe(200);
+  });
+  it("IPv6 regroupées par /64", () => {
+    expect(limitKey("203.0.113.7")).toBe("203.0.113.7");
+    expect(limitKey("2001:db8:1:2:aaaa:bbbb:cccc:dddd")).toBe("2001:db8:1:2");
+    expect(limitKey("2001:db8:1:2::1")).toBe("2001:db8:1:2");
+    expect(limitKey("2001:db8::1")).toBe(limitKey("2001:db8::ffff:2"));
   });
 });
 

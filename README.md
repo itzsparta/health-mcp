@@ -57,6 +57,8 @@ Un prompt `weekly_review` enchaîne ces outils pour un bilan hebdomadaire.
   `claude.com` (et `localhost` en développement).
 - Trois secrets séparés : mot de passe MCP, jeton de l'app, jeton du widget. Ce
   dernier ne lit qu'une seule route.
+- Essais de mot de passe limités à 10 par minute et par adresse IP (préfixe /64 en
+  IPv6), avec un compteur strict dans un Durable Object.
 - Secrets comparés en temps constant, entrées validées avec Zod, taille des
   envois bornée.
 
@@ -93,7 +95,7 @@ npm test
 npm run typecheck
 ```
 
-157 tests, exécutés dans le moteur de Workers avec une base D1 locale.
+159 tests, exécutés dans le moteur de Workers avec une base D1 locale.
 
 ## Limites
 

@@ -174,9 +174,29 @@ async function apiV1(req: Request, env: RouteEnv, pathname: string): Promise<Res
   return new Response("not found", { status: 404 });
 }
 
+/** Clé de limite : l'IPv4 entière, ou le préfixe /64 en IPv6 (un abonné y change d'adresse à volonté). */
+export function limitKey(ip: string): string {
+  if (!ip.includes(":")) return ip;
+  const [head, tail] = ip.split("::");
+  const groups = head.split(":");
+  if (tail !== undefined) while (groups.length < 4) groups.push("0");
+  return groups.slice(0, 4).join(":");
+}
+
+/** Routes qui vérifient MCP_PASSWORD : compter chaque essai avant la vérification, réussi ou non. */
+const PASSWORD_ROUTES = new Set(["/authorize", "/withings/start", "/admin/sync", "/admin/ingest/basicfit"]);
+async function tooManyAttempts(req: Request, env: RouteEnv, pathname: string): Promise<boolean> {
+  if (req.method !== "POST" || !PASSWORD_ROUTES.has(pathname)) return false;
+  const ip = req.headers.get("CF-Connecting-IP"); // toujours posé par Cloudflare ; absent seulement en local
+  return ip !== null && !(await env.PASSWORD_LIMIT.get(env.PASSWORD_LIMIT.idFromName(limitKey(ip))).allow());
+}
+
 export const defaultHandler = {
   async fetch(req: Request, env: RouteEnv): Promise<Response> {
     const { pathname } = new URL(req.url);
+    if (await tooManyAttempts(req, env, pathname)) {
+      return new Response("Trop d'essais, réessaie dans une minute.", { status: 429, headers: { "Retry-After": "60", "Content-Type": "text/plain; charset=utf-8" } });
+    }
     if (pathname === "/authorize") return authorize(req, env);
     if (pathname === "/withings/start") return withingsStart(req, env);
     if (pathname === "/withings/callback") return withingsCallback(req, env);

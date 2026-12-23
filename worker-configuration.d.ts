@@ -5,6 +5,7 @@ interface __BaseEnv_Env {
 	OAUTH_KV: KVNamespace;
 	TOKENS: KVNamespace;
 	DB: D1Database;
+	PASSWORD_LIMIT: DurableObjectNamespace<import("./src/index").PasswordLimiter>;
 	MCP_PASSWORD: string;
 	APP_TOKEN: string;
 	WIDGET_TOKEN: string;
@@ -15,7 +16,7 @@ interface __BaseEnv_Env {
 declare namespace Cloudflare {
 	interface GlobalProps {
 		mainModule: typeof import("./src/index");
-		durableNamespaces: "HealthMCP";
+		durableNamespaces: "HealthMCP" | "PasswordLimiter";
 	}
 	interface Env extends __BaseEnv_Env {}
 }
